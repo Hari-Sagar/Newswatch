@@ -2,10 +2,10 @@
 #This bash script uses a txt file and keywords as inputs.
 #It reads through the txt file line by line, building paragraphs.
 #Then it reads through each paragraph and if it detects a keyword, it saves the paragraph.
-#Once all the paragraphs are saved, it sends them all to a chatgpt API, which returns an HTML file that displays the summarized text as well as a prediction of the future markets.
+#Once all the paragraphs are saved, it sends them all to a gemini API, which returns an HTML file that displays the summarized text as well as a prediction of the future markets.
 
 #Reqs: THE_ARTICLE.txt, keyword1, keyword2...
-#Prior needs: OPENAI_API_KEY="sk-...", jq installed
+#Prior needs: GEMINI_API_KEY="INPUT_YOUR_KEY_HERE", jq installed
 #jq is used for the formatting text for the API, on both the sending and receiving ends.
 
 #				 part 1, check txt file and keyword inputs.
@@ -21,7 +21,7 @@ shift
 keywords=("$@")
 
 # 				part 2 Saved Paragraph File
-# This part saves the matched paragraphs into matches.txt, which is then sent to the Chatgpt API
+# This part saves the matched paragraphs into matches.txt, which is then sent to the Gemini API
 
 #Deletes prev file and creates a fresh copy
 rm -f matches.txt
@@ -85,3 +85,46 @@ if [ ! -s matches.txt ]; then
 fi
 
 
+
+#				part 5 prompt for the ai model
+
+# ---------- Step 5: write the prompt ----------
+cat > prompt.txt <<EOF
+based off of these paragraphs from articles containing these specific keywords: ${keywords[*]}.
+Write a webpage using HTML and javascript, that is both professional and sleek, that:
+1. Summarizes each paragraph within the article
+2. Generates a prediction on the future of a company's stock, giving a line of reasoning as to why the stock will move the way it will move
+3. Give a quick summary as to why the stock would be a good or bad investment
+4. Add a reminder that this is AI based and not financial advice.
+Reply with only the HTML code for the webpage
+
+EOF
+
+cat matches.txt >> prompt.txt
+
+# 				part 6 convert the prompt into JSON so its compatible wih API
+# For the API, I will be using the gemini-3.5-flash
+jq -Rs '{contents: [{parts: [{text: .}]}]}' prompt.txt > request.json
+
+
+#				part 7 send the converted request into the API
+
+echo "Sending paragraphs"
+curl -s "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent" \
+  -H "x-goog-api-key: $GEMINI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -X POST \
+  -d @request.json > response.json
+
+
+#				part 8 check for errors with API before saving
+#If there is the kewyrod "error" in the output msg, then returns error
+if grep -q '"error"' response.json; then
+  echo "The API resulted in an error"
+  jq -r '.error.message' response.json
+  exit 1
+fi
+
+jq -r '.candidates[0].content.parts[0].text' response.json | sed '/^```/d' > report.html
+
+echo "Open the reports.html to see the results"
