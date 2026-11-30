@@ -88,7 +88,6 @@ fi
 
 #				part 5 prompt for the ai model
 
-# ---------- Step 5: write the prompt ----------
 cat > prompt.txt <<EOF
 based off of these paragraphs from articles containing these specific keywords: ${keywords[*]}.
 Write a webpage using HTML and javascript, that is both professional and sleek, that:
