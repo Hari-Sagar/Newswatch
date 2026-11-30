@@ -41,8 +41,9 @@ brew install jq
 
 ### 3. Get a Gemini API key
 1. Go to [Google AI Studio](https://aistudio.google.com).
-2. Click **Get API key**, then **Create API key**.
-3. Copy the key and don't share it.
+2. After signing in, go to dashboard
+3. Click **Get API key**, then **Create API key**.
+4. Copy the key and don't share it.
 
 ### 4. Save the key in your terminal
 
