@@ -96,6 +96,7 @@ Write a webpage using HTML and javascript, that is both professional and sleek, 
 2. Generates a prediction on the future of a company's stock, giving a line of reasoning as to why the stock will move the way it will move
 3. Give a quick summary as to why the stock would be a good or bad investment
 4. Add a reminder that this is AI based and not financial advice.
+5. Make every HTML file in the same style so that there is no variance between articles for the html file
 Reply with only the HTML code for the webpage
 
 EOF
