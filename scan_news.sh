@@ -92,10 +92,11 @@ fi
 cat > prompt.txt <<EOF
 based off of these paragraphs from articles containing these specific keywords: ${keywords[*]}.
 Write a webpage using HTML and javascript, that is both professional and sleek, that:
-1. Summarizes each paragraph within the article
+1. Summarizes the keypoints from the paragraphs sent, without being redundant.
 2. Generates a prediction on the future of a company's stock, giving a line of reasoning as to why the stock will move the way it will move
 3. Give a quick summary as to why the stock would be a good or bad investment
 4. Add a reminder that this is AI based and not financial advice.
+5. Make every HTML file in the same style so that there is no variance between articles for the html file
 Reply with only the HTML code for the webpage
 
 EOF
@@ -128,3 +129,12 @@ fi
 jq -r '.candidates[0].content.parts[0].text' response.json | sed '/^```/d' > report.html
 
 echo "Open the reports.html to see the results"
+
+
+
+#				part 9 open the file via localhost"
+echo "The code is fully finished. Opening http://localhost:8000/report.html"
+echo "Press Ctrl+C to stop the server."
+
+(sleep 1; open "http://localhost:8000/report.html") &
+python3 -m http.server 8000 --bind 127.0.0.1
